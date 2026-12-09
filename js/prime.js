@@ -12,37 +12,6 @@
   function clamp(v) { return Math.max(0, Math.min(1, v)); }
   function ease(v) { return v * v * (3 - 2 * v); }
   var fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
-  var cookieNotice = document.getElementById('cookie-notice');
-  if (cookieNotice) {
-    var cookieKey = 'jk_cookie_consent';
-    var savedChoice = document.cookie.split(';').some(function (cookie) {
-      var value = cookie.trim();
-      return value === cookieKey + '=all' || value === cookieKey + '=essential';
-    });
-    if (!savedChoice) cookieNotice.hidden = false;
-
-    $$('[data-cookie-choice]', cookieNotice).forEach(function (button) {
-      button.addEventListener('click', function () {
-        var choice = button.getAttribute('data-cookie-choice');
-        if (choice !== 'all' && choice !== 'essential') return;
-        var cookie = cookieKey + '=' + choice + '; Max-Age=15552000; Path=/; SameSite=Lax';
-        if (location.protocol === 'https:') cookie += '; Secure';
-        document.cookie = cookie;
-        cookieNotice.hidden = true;
-      });
-    });
-
-    var cookieSettings = document.querySelector('[data-cookie-settings]');
-    if (cookieSettings) {
-      cookieSettings.addEventListener('click', function (event) {
-        event.preventDefault();
-        cookieNotice.hidden = false;
-        var firstChoice = cookieNotice.querySelector('[data-cookie-choice]');
-        if (firstChoice) firstChoice.focus();
-      });
-    }
-  }
-
   var menuButton = document.getElementById('menu-btn'), mobileMenu = document.getElementById('mobile-menu');
   if (menuButton && mobileMenu) {
     var menuOpenIcon = document.getElementById('icon-open'), menuCloseIcon = document.getElementById('icon-close');
@@ -179,11 +148,27 @@
       licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0/'
     }
   };
+  var vehiclePhotos = {
+    'small-van': 'tge-van',
+    'short-wheelbase': 'tge-van',
+    'long-wheelbase': 'tge-van',
+    'xl-wheelbase': 'tge-van',
+    'luton-van': 'tge-box',
+    'curtain-side': 'curtainside',
+    'truck-7-5': 'tge-box',
+    'truck-18': 'tipper',
+    'articulated-lorry': 'artic'
+  };
   function registerTruckPhoto(media, key) {
     var photo = truckPhotos[key];
     if (!photo) return;
-    media.src = photo.src;
-    media.alt = photo.alt;
+    if (media.tagName === 'VIDEO') {
+      media.poster = photo.src;
+      media.setAttribute('aria-label', photo.alt);
+    } else {
+      media.src = photo.src;
+      media.alt = photo.alt;
+    }
     var host = media.parentElement;
     if (!host) return;
     host.classList.add('truck-photo-host');
@@ -203,6 +188,9 @@
     credit.appendChild(license);
     host.appendChild(credit);
   }
+  $$('#fleet .fleet-card [data-vehicle]').forEach(function (media) {
+    registerTruckPhoto(media, vehiclePhotos[media.dataset.vehicle]);
+  });
   $$('[data-truck-photo]').forEach(function (img) {
     registerTruckPhoto(img, img.dataset.truckPhoto);
   });
@@ -375,46 +363,28 @@
     cards.forEach(function (c) { cio.observe(c); });
   } else cards.forEach(function (c) { c.classList.add('in'); });
 
-  /* ───────── fleet: near-viewport video preloading and playback ───────── */
+  /* ───────── fleet: auto-scrolling, draggable carousel ───────── */
   var fleetTrack = document.getElementById('fleet-track');
-  if (fleetTrack) {
+  if (fleetTrack && cards.length > 1) {
     var fleetCopies = document.createDocumentFragment();
     cards.forEach(function (card) {
       var copy = card.cloneNode(true);
       copy.classList.add('fleet-card-clone');
       copy.setAttribute('aria-hidden', 'true');
       copy.setAttribute('inert', '');
+      copy.firstElementChild.setAttribute('data-position', String(Number(card.dataset.index) + 1));
       fleetCopies.appendChild(copy);
     });
     fleetTrack.appendChild(fleetCopies);
 
-    var fleetFirst = fleetTrack.querySelector('.fleet-card');
-    var fleetCloneFirst = fleetTrack.querySelector('.fleet-card-clone');
-    var fleetLoopWidth = fleetFirst && fleetCloneFirst
-      ? fleetCloneFirst.offsetLeft - fleetFirst.offsetLeft : 0;
     var fleetVideos = $$('#fleet-track video.fleet-video');
-    var fleetColumns = matchMedia('(max-width: 600px)').matches ? 1
-      : matchMedia('(max-width: 980px)').matches ? 2 : 3;
-    function setFleetVideoLoading(video, loading) {
-      var loader = video.parentNode.querySelector('.fleet-video-loader');
-      if (loader && !loader.classList.contains('is-error')) loader.hidden = !loading;
-    }
-    function prepareFleetVideo(video) {
+    function activateFleetVideo(video) {
       var source = video.querySelector('source[data-src]');
       if (source) {
         source.src = source.dataset.src;
         source.removeAttribute('data-src');
-        var index = fleetVideos.indexOf(video);
-        video.preload = !still && !lite && index < fleetColumns ? 'auto' : 'metadata';
-        if (!still && !lite) setFleetVideoLoading(video, true);
         video.load();
       }
-    }
-    function activateFleetVideo(video, shouldPlay) {
-      prepareFleetVideo(video);
-      if (!shouldPlay) return;
-      if (video.readyState < 2) setFleetVideoLoading(video, true);
-      video.preload = 'auto';
       var playback = video.play();
       if (playback && playback.catch) {
         playback.catch(function (error) {
@@ -428,48 +398,29 @@
       video.muted = true;
       video.defaultMuted = true;
       video.playsInline = true;
-      var loader = document.createElement('span');
-      loader.className = 'fleet-video-loader';
-      loader.hidden = true;
-      loader.setAttribute('role', 'status');
-      loader.innerHTML = '<span class="fleet-video-spinner" aria-hidden="true"></span><span>Loading video</span>';
-      video.parentNode.appendChild(loader);
-      video.addEventListener('loadeddata', function () { setFleetVideoLoading(video, false); });
-      video.addEventListener('playing', function () { setFleetVideoLoading(video, false); });
-      video.addEventListener('waiting', function () {
-        if (!still && !lite) setFleetVideoLoading(video, true);
-      });
-      video.addEventListener('error', function () {
-        loader.classList.add('is-error');
-        loader.textContent = 'Video unavailable';
-        loader.hidden = false;
-      });
+      var credit = video.parentElement.querySelector('.truck-photo-credit');
+      if (credit) {
+        video.addEventListener('playing', function () { credit.hidden = true; });
+        video.addEventListener('error', function () { credit.hidden = false; });
+      }
     });
-    if ('IntersectionObserver' in window) {
-      var fleetPreloadObserver = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            prepareFleetVideo(entry.target);
-            fleetPreloadObserver.unobserve(entry.target);
-          }
-        });
-      }, { rootMargin: '1000px 0px', threshold: 0 });
+    if (!still && !lite && 'IntersectionObserver' in window) {
       var fleetVideoObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
-          if (entry.isIntersecting) activateFleetVideo(entry.target, !still && !lite);
-          else if (!entry.target.paused) entry.target.pause();
+          if (entry.isIntersecting) activateFleetVideo(entry.target);
+          else entry.target.pause();
         });
-      }, { threshold: 0.35 });
-      fleetVideos.forEach(function (video) {
-        fleetPreloadObserver.observe(video);
-        fleetVideoObserver.observe(video);
-      });
-    } else {
-      fleetVideos.forEach(function (video) { activateFleetVideo(video, !still && !lite); });
+      }, { rootMargin: '120px', threshold: 0.2 });
+      fleetVideos.forEach(function (video) { fleetVideoObserver.observe(video); });
     }
 
+    var fleetFirst = fleetTrack.querySelector('.fleet-card');
+    var fleetCloneFirst = fleetTrack.querySelector('.fleet-card-clone');
+    var fleetLoopWidth = fleetFirst && fleetCloneFirst
+      ? fleetCloneFirst.offsetLeft - fleetFirst.offsetLeft : 0;
     var fleetDragging = false, fleetDragged = false;
     var fleetLastFrame = 0, fleetPointerX = 0, fleetStartScroll = 0;
+
     function finishFleetDrag(event) {
       if (!fleetDragging) return;
       fleetDragging = false;
@@ -478,7 +429,7 @@
     }
 
     fleetTrack.addEventListener('pointerdown', function (event) {
-      if (event.pointerType !== 'mouse' || !event.isPrimary || event.button !== 0) return;
+      if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
       fleetDragging = true;
       fleetDragged = false;
       fleetPointerX = event.clientX;
@@ -514,9 +465,8 @@
       var bounds = fleetTrack.getBoundingClientRect();
       var inView = bounds.bottom > 0 && bounds.top < innerHeight;
       var interacting = fleetTrack.matches(':hover') || fleetTrack.matches(':focus-within');
-      var touchFirst = matchMedia('(hover: none), (pointer: coarse)').matches;
-if (fleetLastFrame && !still && !lite && !touchFirst && document.visibilityState === 'visible' &&
-    inView && !interacting && !fleetDragging && fleetLoopWidth > 0) {{
+      if (fleetLastFrame && !still && !lite && document.visibilityState === 'visible' &&
+          inView && !interacting && !fleetDragging && fleetLoopWidth > 0) {
         fleetTrack.scrollLeft += Math.min(timestamp - fleetLastFrame, 48) * 0.024;
         if (fleetTrack.scrollLeft >= fleetLoopWidth) fleetTrack.scrollLeft %= fleetLoopWidth;
       }
