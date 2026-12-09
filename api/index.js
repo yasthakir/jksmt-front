@@ -63,7 +63,7 @@ module.exports = async function proxyApi(req, res) {
     }
 
     response.headers.forEach(function (value, name) {
-      if (!['connection', 'content-length', 'set-cookie', 'transfer-encoding'].includes(name)) {
+      if (!['connection', 'content-encoding', 'content-length', 'set-cookie', 'transfer-encoding'].includes(name)) {
         res.setHeader(name, value);
       }
     });
