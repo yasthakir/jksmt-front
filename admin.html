@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>Quote Admin | JK Smart Logistics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/admin.css" />
+  <script src="/js/admin.js" defer></script>
+</head>
+<body>
+  <div class="admin-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="JK Smart Logistics home">
+        <img src="/images/clean/jk-smart-logo.png" alt="JK Smart Logistics Ltd" width="1600" height="533" />
+        <span class="brand-copy"><small>ADMIN PORTAL</small></span>
+      </a>
+      <div class="topbar-actions">
+        <span id="sound-state" class="sound-state" hidden>Sound is off</span>
+        <button id="sound-toggle" class="button button-muted" type="button" hidden aria-pressed="false">Enable sound</button>
+        <button id="logout-button" class="button button-muted" type="button" hidden>Sign out</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="login-panel" class="login-panel" aria-labelledby="login-title">
+        <div class="eyebrow"><span></span> Secure staff access</div>
+        <h1 id="login-title">Sign in to your dashboard</h1>
+        <p class="panel-intro">View and manage recent quote enquiries sent through the JK Logistics website.</p>
+        <form id="login-form">
+          <label for="admin-email">Email address</label>
+          <input id="admin-email" name="email" type="email" autocomplete="username" required />
+          <label for="admin-password">Password</label>
+          <input id="admin-password" name="password" type="password" autocomplete="current-password" required />
+          <p id="login-error" class="error-message" role="alert" hidden></p>
+          <button id="login-button" class="button button-primary login-submit" type="submit">
+            <span>Sign in</span><span aria-hidden="true">→</span>
+          </button>
+        </form>
+        <p class="login-footnote"><span aria-hidden="true">🔒</span> Your session is protected and expires after 8 hours.</p>
+      </section>
+
+      <section id="dashboard-panel" hidden aria-labelledby="dashboard-title">
+        <div class="dashboard-heading">
+          <div>
+            <div class="eyebrow"><span></span> Enquiry overview</div>
+            <h1 id="dashboard-title">Quote requests</h1>
+            <p id="signed-in-as" class="panel-intro"></p>
+          </div>
+          <button id="refresh-button" class="button button-muted" type="button">
+            <span aria-hidden="true">↻</span> Refresh
+          </button>
+        </div>
+
+        <p id="page-status" class="page-status" role="status" aria-live="polite" hidden></p>
+
+        <div class="stats-grid">
+          <article class="stat-card">
+            <span class="stat-label">All enquiries</span>
+            <strong id="total-count">—</strong>
+            <span class="stat-caption">Quotes received</span>
+          </article>
+          <article class="stat-card stat-card-highlight">
+            <span class="stat-label">Awaiting a reply</span>
+            <strong id="new-count">—</strong>
+            <span class="stat-caption">Marked as new</span>
+          </article>
+        </div>
+
+        <section class="request-panel" aria-labelledby="request-list-title">
+          <div class="list-heading">
+            <div>
+              <h2 id="request-list-title">Recent requests</h2>
+              <p>Newest enquiries appear first. This list checks for updates automatically.</p>
+            </div>
+            <span id="live-indicator" class="live-indicator"><i></i> Live</span>
+          </div>
+          <div id="quote-list" class="quote-list" aria-live="polite"></div>
+          <button id="load-older-button" class="button button-muted load-older" type="button" hidden>Load older requests</button>
+        </section>
+      </section>
+    </main>
+
+    <footer class="admin-footer">
+      <span>JK Smart Logistics</span>
+      <a href="/">Back to website</a>
+    </footer>
+  </div>
+</body>
+</html>
