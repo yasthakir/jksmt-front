@@ -375,30 +375,23 @@
     cards.forEach(function (c) { cio.observe(c); });
   } else cards.forEach(function (c) { c.classList.add('in'); });
 
-  /* ───────── fleet: auto-scrolling, draggable carousel ───────── */
+  /* ───────── fleet: near-viewport video preloading and playback ───────── */
   var fleetTrack = document.getElementById('fleet-track');
-  if (fleetTrack && cards.length > 1) {
-    var fleetCopies = document.createDocumentFragment();
-    cards.forEach(function (card) {
-      var copy = card.cloneNode(true);
-      copy.classList.add('fleet-card-clone');
-      copy.setAttribute('aria-hidden', 'true');
-      copy.setAttribute('inert', '');
-      copy.firstElementChild.setAttribute('data-position', String(Number(card.dataset.index) + 1));
-      fleetCopies.appendChild(copy);
-    });
-    fleetTrack.appendChild(fleetCopies);
-
+  if (fleetTrack) {
     var fleetVideos = $$('#fleet-track video.fleet-video');
-    function activateFleetVideo(video, shouldPlay) {
+    function prepareFleetVideo(video) {
       var source = video.querySelector('source[data-src]');
       if (source) {
         source.src = source.dataset.src;
         source.removeAttribute('data-src');
-        video.preload = shouldPlay ? 'auto' : 'metadata';
+        video.preload = 'metadata';
         video.load();
       }
+    }
+    function activateFleetVideo(video, shouldPlay) {
+      prepareFleetVideo(video);
       if (!shouldPlay) return;
+      video.preload = 'auto';
       var playback = video.play();
       if (playback && playback.catch) {
         playback.catch(function (error) {
@@ -414,75 +407,27 @@
       video.playsInline = true;
     });
     if ('IntersectionObserver' in window) {
+      var fleetPreloadObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            prepareFleetVideo(entry.target);
+            fleetPreloadObserver.unobserve(entry.target);
+          }
+        });
+      }, { rootMargin: '600px 0px', threshold: 0 });
       var fleetVideoObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting) activateFleetVideo(entry.target, !still && !lite);
           else entry.target.pause();
         });
-      }, { rootMargin: '120px', threshold: 0.2 });
-      fleetVideos.forEach(function (video) { fleetVideoObserver.observe(video); });
+      }, { threshold: 0.35 });
+      fleetVideos.forEach(function (video) {
+        fleetPreloadObserver.observe(video);
+        fleetVideoObserver.observe(video);
+      });
+    } else {
+      fleetVideos.forEach(function (video) { activateFleetVideo(video, !still && !lite); });
     }
-
-    var fleetFirst = fleetTrack.querySelector('.fleet-card');
-    var fleetCloneFirst = fleetTrack.querySelector('.fleet-card-clone');
-    var fleetLoopWidth = fleetFirst && fleetCloneFirst
-      ? fleetCloneFirst.offsetLeft - fleetFirst.offsetLeft : 0;
-    var fleetDragging = false, fleetDragged = false;
-    var fleetLastFrame = 0, fleetPointerX = 0, fleetStartScroll = 0;
-
-    function finishFleetDrag(event) {
-      if (!fleetDragging) return;
-      fleetDragging = false;
-      fleetTrack.classList.remove('is-dragging');
-      if (fleetTrack.hasPointerCapture(event.pointerId)) fleetTrack.releasePointerCapture(event.pointerId);
-    }
-
-    fleetTrack.addEventListener('pointerdown', function (event) {
-      if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
-      fleetDragging = true;
-      fleetDragged = false;
-      fleetPointerX = event.clientX;
-      fleetStartScroll = fleetTrack.scrollLeft;
-      fleetTrack.classList.add('is-dragging');
-      fleetTrack.setPointerCapture(event.pointerId);
-    });
-    fleetTrack.addEventListener('pointermove', function (event) {
-      if (!fleetDragging) return;
-      if (Math.abs(event.clientX - fleetPointerX) > 4) fleetDragged = true;
-      fleetTrack.scrollLeft = fleetStartScroll - (event.clientX - fleetPointerX);
-    });
-    fleetTrack.addEventListener('pointerup', finishFleetDrag);
-    fleetTrack.addEventListener('pointercancel', finishFleetDrag);
-    fleetTrack.addEventListener('click', function (event) {
-      if (!fleetDragged) return;
-      event.preventDefault();
-      event.stopPropagation();
-      fleetDragged = false;
-    }, true);
-    fleetTrack.addEventListener('keydown', function (event) {
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-      event.preventDefault();
-      fleetTrack.scrollBy({ left: event.key === 'ArrowRight' ? 320 : -320, behavior: still ? 'auto' : 'smooth' });
-    });
-    fleetTrack.addEventListener('wheel', function (event) {
-      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-      event.preventDefault();
-      fleetTrack.scrollLeft += event.deltaY;
-    }, { passive: false });
-
-    function scrollFleet(timestamp) {
-      var bounds = fleetTrack.getBoundingClientRect();
-      var inView = bounds.bottom > 0 && bounds.top < innerHeight;
-      var interacting = fleetTrack.matches(':hover') || fleetTrack.matches(':focus-within');
-      if (fleetLastFrame && !still && !lite && document.visibilityState === 'visible' &&
-          inView && !interacting && !fleetDragging && fleetLoopWidth > 0) {
-        fleetTrack.scrollLeft += Math.min(timestamp - fleetLastFrame, 48) * 0.024;
-        if (fleetTrack.scrollLeft >= fleetLoopWidth) fleetTrack.scrollLeft %= fleetLoopWidth;
-      }
-      fleetLastFrame = timestamp;
-      requestAnimationFrame(scrollFleet);
-    }
-    requestAnimationFrame(scrollFleet);
   }
 
   /* ───────── services: stagger card entrance animation ───────── */

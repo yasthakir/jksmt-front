@@ -376,8 +376,8 @@
       .parallax-orb { transition: none; }
     }
   </style>
-  <link rel="stylesheet" href="css/prime.css?v=20261209-cookie-popup" />
-  <script src="js/prime.js?v=20261209-cookie-popup" defer></script>
+  <link rel="stylesheet" href="css/prime.css?v=20261209-fleet-grid" />
+  <script src="js/prime.js?v=20261209-fleet-grid" defer></script>
 </head>
 
 <body class="bg-white font-sans text-ink antialiased">
@@ -628,12 +628,10 @@
         </div>
       </div>
 
-      <div class="fleet-carousel-wrap mt-12" role="region" aria-label="JK Smart Logistics vehicle fleet">
-        <p class="fleet-scroll-hint" aria-hidden="true">Drag to explore <span>←</span> Scroll to browse <span>→</span></p>
-        <div id="fleet-track" class="flex items-stretch gap-5" role="group"
-             aria-label="Vehicle options. Drag to scroll or use the arrow keys to browse." tabindex="0">
+      <div class="fleet-grid-wrap mt-12" role="region" aria-label="JK Smart Logistics vehicle fleet">
+        <div id="fleet-track" class="grid items-stretch gap-5" role="list" aria-label="All nine vehicle options">
         <article class="fleet-card w-[86%] shrink-0 snap-start sm:w-[calc(50%-10px)]"
-                 data-index="0" role="group" aria-roledescription="slide" aria-label="1 of 9: Small Van">
+                 role="listitem">
           <div class="flex h-full flex-col rounded-[24px] border border-line bg-white p-4 transition duration-300 hover:border-ink/15 hover:shadow-lg sm:p-6">
 
             <div class="relative flex h-[132px] items-center justify-center overflow-hidden rounded-[18px] bg-gradient-to-br from-[#F8FAF7] via-[#F1F4EF] to-[#E6ECE3] px-3 sm:h-[168px] sm:px-4 lg:h-[196px]">
@@ -687,7 +685,7 @@
           </div>
         </article>
         <article class="fleet-card w-[86%] shrink-0 snap-start sm:w-[calc(50%-10px)]"
-                 data-index="1" role="group" aria-roledescription="slide" aria-label="2 of 9: Short Wheel Base">
+                 role="listitem">
           <div class="flex h-full flex-col rounded-[24px] border border-line bg-white p-4 transition duration-300 hover:border-ink/15 hover:shadow-lg sm:p-6">
 
             <div class="relative flex h-[132px] items-center justify-center overflow-hidden rounded-[18px] bg-gradient-to-br from-[#F8FAF7] via-[#F1F4EF] to-[#E6ECE3] px-3 sm:h-[168px] sm:px-4 lg:h-[196px]">
@@ -741,7 +739,7 @@
           </div>
         </article>
         <article class="fleet-card w-[86%] shrink-0 snap-start sm:w-[calc(50%-10px)]"
-                 data-index="2" role="group" aria-roledescription="slide" aria-label="3 of 9: Long Wheel Base">
+                 role="listitem">
           <div class="flex h-full flex-col rounded-[24px] border border-line bg-white p-4 transition duration-300 hover:border-ink/15 hover:shadow-lg sm:p-6">
 
             <div class="relative flex h-[132px] items-center justify-center overflow-hidden rounded-[18px] bg-gradient-to-br from-[#F8FAF7] via-[#F1F4EF] to-[#E6ECE3] px-3 sm:h-[168px] sm:px-4 lg:h-[196px]">
@@ -795,7 +793,7 @@
           </div>
         </article>
         <article class="fleet-card w-[86%] shrink-0 snap-start sm:w-[calc(50%-10px)]"
-                 data-index="3" role="group" aria-roledescription="slide" aria-label="4 of 9: XL Long Wheel Base">
+                 role="listitem">
           <div class="flex h-full flex-col rounded-[24px] border border-line bg-white p-4 transition duration-300 hover:border-ink/15 hover:shadow-lg sm:p-6">
 
             <div class="relative flex h-[132px] items-center justify-center overflow-hidden rounded-[18px] bg-gradient-to-br from-[#F8FAF7] via-[#F1F4EF] to-[#E6ECE3] px-3 sm:h-[168px] sm:px-4 lg:h-[196px]">
@@ -849,7 +847,7 @@
           </div>
         </article>
         <article class="fleet-card w-[86%] shrink-0 snap-start sm:w-[calc(50%-10px)]"
-                 data-index="4" role="group" aria-roledescription="slide" aria-label="5 of 9: Luton Van">
+                 role="listitem">
           <div class="flex h-full flex-col rounded-[24px] border border-line bg-white p-4 transition duration-300 hover:border-ink/15 hover:shadow-lg sm:p-6">
 
             <div class="relative flex h-[132px] items-center justify-center overflow-hidden rounded-[18px] bg-gradient-to-br from-[#F8FAF7] via-[#F1F4EF] to-[#E6ECE3] px-3 sm:h-[168px] sm:px-4 lg:h-[196px]">
@@ -905,7 +903,7 @@
           </div>
         </article>
         <article class="fleet-card w-[86%] shrink-0 snap-start sm:w-[calc(50%-10px)]"
-                 data-index="5" role="group" aria-roledescription="slide" aria-label="6 of 9: Curtain Side Van">
+                 role="listitem">
           <div class="flex h-full flex-col rounded-[24px] border border-line bg-white p-4 transition duration-300 hover:border-ink/15 hover:shadow-lg sm:p-6">
 
             <div class="relative flex h-[132px] items-center justify-center overflow-hidden rounded-[18px] bg-gradient-to-br from-[#F8FAF7] via-[#F1F4EF] to-[#E6ECE3] px-3 sm:h-[168px] sm:px-4 lg:h-[196px]">
@@ -961,7 +959,7 @@
           </div>
         </article>
         <article class="fleet-card w-[86%] shrink-0 snap-start sm:w-[calc(50%-10px)]"
-                 data-index="6" role="group" aria-roledescription="slide" aria-label="7 of 9: 7.5 Tonne Truck">
+                 role="listitem">
           <div class="flex h-full flex-col rounded-[24px] border border-line bg-white p-4 transition duration-300 hover:border-ink/15 hover:shadow-lg sm:p-6">
 
             <div class="relative flex h-[132px] items-center justify-center overflow-hidden rounded-[18px] bg-gradient-to-br from-[#F8FAF7] via-[#F1F4EF] to-[#E6ECE3] px-3 sm:h-[168px] sm:px-4 lg:h-[196px]">
@@ -1017,7 +1015,7 @@
           </div>
         </article>
         <article class="fleet-card w-[86%] shrink-0 snap-start sm:w-[calc(50%-10px)]"
-                 data-index="7" role="group" aria-roledescription="slide" aria-label="8 of 9: 18 Tonne Truck">
+                 role="listitem">
           <div class="flex h-full flex-col rounded-[24px] border border-line bg-white p-4 transition duration-300 hover:border-ink/15 hover:shadow-lg sm:p-6">
 
             <div class="relative flex h-[132px] items-center justify-center overflow-hidden rounded-[18px] bg-gradient-to-br from-[#F8FAF7] via-[#F1F4EF] to-[#E6ECE3] px-3 sm:h-[168px] sm:px-4 lg:h-[196px]">
@@ -1073,7 +1071,7 @@
           </div>
         </article>
         <article class="fleet-card w-[86%] shrink-0 snap-start sm:w-[calc(50%-10px)]"
-                 data-index="8" role="group" aria-roledescription="slide" aria-label="9 of 9: Articulated Lorry">
+                 role="listitem">
           <div class="flex h-full flex-col rounded-[24px] border border-line bg-white p-4 transition duration-300 hover:border-ink/15 hover:shadow-lg sm:p-6">
 
             <div class="relative flex h-[132px] items-center justify-center overflow-hidden rounded-[18px] bg-gradient-to-br from-[#F8FAF7] via-[#F1F4EF] to-[#E6ECE3] px-3 sm:h-[168px] sm:px-4 lg:h-[196px]">
