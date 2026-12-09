@@ -381,6 +381,10 @@
     var fleetVideos = $$('#fleet-track video.fleet-video');
     var fleetColumns = matchMedia('(max-width: 600px)').matches ? 1
       : matchMedia('(max-width: 980px)').matches ? 2 : 3;
+    function setFleetVideoLoading(video, loading) {
+      var loader = video.parentNode.querySelector('.fleet-video-loader');
+      if (loader && !loader.classList.contains('is-error')) loader.hidden = !loading;
+    }
     function prepareFleetVideo(video) {
       var source = video.querySelector('source[data-src]');
       if (source) {
@@ -388,12 +392,14 @@
         source.removeAttribute('data-src');
         var index = fleetVideos.indexOf(video);
         video.preload = !still && !lite && index < fleetColumns ? 'auto' : 'metadata';
+        if (!still && !lite) setFleetVideoLoading(video, true);
         video.load();
       }
     }
     function activateFleetVideo(video, shouldPlay) {
       prepareFleetVideo(video);
       if (!shouldPlay) return;
+      if (video.readyState < 2) setFleetVideoLoading(video, true);
       video.preload = 'auto';
       var playback = video.play();
       if (playback && playback.catch) {
@@ -408,6 +414,22 @@
       video.muted = true;
       video.defaultMuted = true;
       video.playsInline = true;
+      var loader = document.createElement('span');
+      loader.className = 'fleet-video-loader';
+      loader.hidden = true;
+      loader.setAttribute('role', 'status');
+      loader.innerHTML = '<span class="fleet-video-spinner" aria-hidden="true"></span><span>Loading video</span>';
+      video.parentNode.appendChild(loader);
+      video.addEventListener('loadeddata', function () { setFleetVideoLoading(video, false); });
+      video.addEventListener('playing', function () { setFleetVideoLoading(video, false); });
+      video.addEventListener('waiting', function () {
+        if (!still && !lite) setFleetVideoLoading(video, true);
+      });
+      video.addEventListener('error', function () {
+        loader.classList.add('is-error');
+        loader.textContent = 'Video unavailable';
+        loader.hidden = false;
+      });
     });
     if ('IntersectionObserver' in window) {
       var fleetPreloadObserver = new IntersectionObserver(function (entries) {
