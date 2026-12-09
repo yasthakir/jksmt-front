@@ -19,17 +19,23 @@ module.exports = async function proxyApi(req, res) {
     return;
   }
 
-  let target;
-  try {
-    target = new URL(req.url, backend.origin);
-  } catch (error) {
-    res.status(400).json({ error: 'The API request URL is invalid.' });
+  const requestUrl = new URL(req.url, 'https://vercel.local');
+  const proxyPath = requestUrl.searchParams.get('__proxy_path');
+  const apiPaths = new Set([
+    'auth/login',
+    'auth/logout',
+    'auth/me',
+    'quotes',
+    'admin/quotes'
+  ]);
+  if (!proxyPath || !apiPaths.has(proxyPath.replace(/^\/+/, ''))) {
+    res.status(404).json({ error: 'API endpoint not found.' });
     return;
   }
-  if (target.origin !== backend.origin || !target.pathname.startsWith('/api/')) {
-    res.status(400).json({ error: 'The API request path is invalid.' });
-    return;
-  }
+
+  const target = new URL('/api/' + proxyPath.replace(/^\/+/, ''), backend.origin);
+  requestUrl.searchParams.delete('__proxy_path');
+  target.search = requestUrl.searchParams.toString();
 
   const headers = new Headers();
   ['accept', 'content-type', 'cookie', 'user-agent', 'x-forwarded-for'].forEach(function (name) {
@@ -45,6 +51,16 @@ module.exports = async function proxyApi(req, res) {
       duplex: req.method === 'POST' ? 'half' : undefined,
       redirect: 'manual'
     });
+
+    if (response.status === 204) {
+      res.statusCode = 204;
+      res.end();
+      return;
+    }
+    if (!(response.headers.get('content-type') || '').toLowerCase().includes('application/json')) {
+      res.status(502).json({ error: 'The backend returned an unexpected response. Check the Render service.' });
+      return;
+    }
 
     response.headers.forEach(function (value, name) {
       if (!['connection', 'content-length', 'set-cookie', 'transfer-encoding'].includes(name)) {
