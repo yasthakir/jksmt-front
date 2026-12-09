@@ -9,9 +9,9 @@ module.exports = async function proxyApi(req, res) {
 
   let backend;
   try {
-    backend = new URL(process.env.BACKEND_URL);
+    backend = new URL(process.env.BACKEND_URL || 'https://jksmt-backend.onrender.com');
   } catch (error) {
-    res.status(500).json({ error: 'The backend URL is not configured.' });
+    res.status(500).json({ error: 'The backend URL is invalid.' });
     return;
   }
   if (backend.protocol !== 'https:' && process.env.NODE_ENV !== 'development') {
