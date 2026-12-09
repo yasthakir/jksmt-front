@@ -378,6 +378,20 @@
   /* ───────── fleet: near-viewport video preloading and playback ───────── */
   var fleetTrack = document.getElementById('fleet-track');
   if (fleetTrack) {
+    var fleetCopies = document.createDocumentFragment();
+    cards.forEach(function (card) {
+      var copy = card.cloneNode(true);
+      copy.classList.add('fleet-card-clone');
+      copy.setAttribute('aria-hidden', 'true');
+      copy.setAttribute('inert', '');
+      fleetCopies.appendChild(copy);
+    });
+    fleetTrack.appendChild(fleetCopies);
+
+    var fleetFirst = fleetTrack.querySelector('.fleet-card');
+    var fleetCloneFirst = fleetTrack.querySelector('.fleet-card-clone');
+    var fleetLoopWidth = fleetFirst && fleetCloneFirst
+      ? fleetCloneFirst.offsetLeft - fleetFirst.offsetLeft : 0;
     var fleetVideos = $$('#fleet-track video.fleet-video');
     var fleetColumns = matchMedia('(max-width: 600px)').matches ? 1
       : matchMedia('(max-width: 980px)').matches ? 2 : 3;
@@ -453,6 +467,62 @@
     } else {
       fleetVideos.forEach(function (video) { activateFleetVideo(video, !still && !lite); });
     }
+
+    var fleetDragging = false, fleetDragged = false;
+    var fleetLastFrame = 0, fleetPointerX = 0, fleetStartScroll = 0;
+    function finishFleetDrag(event) {
+      if (!fleetDragging) return;
+      fleetDragging = false;
+      fleetTrack.classList.remove('is-dragging');
+      if (fleetTrack.hasPointerCapture(event.pointerId)) fleetTrack.releasePointerCapture(event.pointerId);
+    }
+
+    fleetTrack.addEventListener('pointerdown', function (event) {
+      if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+      fleetDragging = true;
+      fleetDragged = false;
+      fleetPointerX = event.clientX;
+      fleetStartScroll = fleetTrack.scrollLeft;
+      fleetTrack.classList.add('is-dragging');
+      fleetTrack.setPointerCapture(event.pointerId);
+    });
+    fleetTrack.addEventListener('pointermove', function (event) {
+      if (!fleetDragging) return;
+      if (Math.abs(event.clientX - fleetPointerX) > 4) fleetDragged = true;
+      fleetTrack.scrollLeft = fleetStartScroll - (event.clientX - fleetPointerX);
+    });
+    fleetTrack.addEventListener('pointerup', finishFleetDrag);
+    fleetTrack.addEventListener('pointercancel', finishFleetDrag);
+    fleetTrack.addEventListener('click', function (event) {
+      if (!fleetDragged) return;
+      event.preventDefault();
+      event.stopPropagation();
+      fleetDragged = false;
+    }, true);
+    fleetTrack.addEventListener('keydown', function (event) {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      fleetTrack.scrollBy({ left: event.key === 'ArrowRight' ? 320 : -320, behavior: still ? 'auto' : 'smooth' });
+    });
+    fleetTrack.addEventListener('wheel', function (event) {
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      event.preventDefault();
+      fleetTrack.scrollLeft += event.deltaY;
+    }, { passive: false });
+
+    function scrollFleet(timestamp) {
+      var bounds = fleetTrack.getBoundingClientRect();
+      var inView = bounds.bottom > 0 && bounds.top < innerHeight;
+      var interacting = fleetTrack.matches(':hover') || fleetTrack.matches(':focus-within');
+      if (fleetLastFrame && !still && !lite && document.visibilityState === 'visible' &&
+          inView && !interacting && !fleetDragging && fleetLoopWidth > 0) {
+        fleetTrack.scrollLeft += Math.min(timestamp - fleetLastFrame, 48) * 0.024;
+        if (fleetTrack.scrollLeft >= fleetLoopWidth) fleetTrack.scrollLeft %= fleetLoopWidth;
+      }
+      fleetLastFrame = timestamp;
+      requestAnimationFrame(scrollFleet);
+    }
+    requestAnimationFrame(scrollFleet);
   }
 
   /* ───────── services: stagger card entrance animation ───────── */
