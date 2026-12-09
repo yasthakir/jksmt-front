@@ -376,11 +376,11 @@
       .parallax-orb { transition: none; }
     }
   </style>
-  <link rel="stylesheet" href="css/prime.css?v=20261209-hero-quote" />
-  <script src="js/prime.js?v=20261209-hero-quote" defer></script>
+  <link rel="stylesheet" href="css/prime.css?v=20261209-video-loading" />
+  <script src="js/prime.js?v=20261209-video-loading" defer></script>
 </head>
 
-<body class="bg-white font-sans text-ink antialiased">
+<body class="pg-index bg-white font-sans text-ink antialiased">
 
     <!-- ══ HEADER ════════════════════════════════════════════════════════ -->
   <header id="site-header" class="sticky top-0 z-40 bg-white transition-shadow duration-300">
@@ -451,6 +451,12 @@
 
   <!-- ══ HERO ══════════════════════════════════════════════ -->
   <section class="relative isolate overflow-hidden bg-ink">
+    <div class="hero-media" aria-hidden="true">
+      <div class="hero-shade"></div>
+      <span class="video-loading-overlay">
+        <span class="video-loading-spinner"></span>
+      </span>
+    </div>
 
     <!-- The scene. Held dark down the left so the copy reads, left clear on the
          right so the livery stays legible. -->
@@ -642,6 +648,7 @@
                      muted playsinline loop preload="none" aria-hidden="true" tabindex="-1">
                 <source data-src="images/trucks/videos/small-van.mp4" type="video/mp4" />
               </video>
+              <span class="video-loading-overlay" aria-hidden="true"><span class="video-loading-spinner"></span></span>
               <span class="absolute left-4 top-4 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.12em] text-ink shadow-sm">Same-day city runs</span>
             </div>
 
@@ -696,6 +703,7 @@
                      muted playsinline loop preload="none" aria-hidden="true" tabindex="-1">
                 <source data-src="images/trucks/videos/short-wheelbase.mp4" type="video/mp4" />
               </video>
+              <span class="video-loading-overlay" aria-hidden="true"><span class="video-loading-spinner"></span></span>
               <span class="absolute left-4 top-4 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.12em] text-ink shadow-sm">Multi-drop courier work</span>
             </div>
 
@@ -750,6 +758,7 @@
                      muted playsinline loop preload="none" aria-hidden="true" tabindex="-1">
                 <source data-src="images/trucks/videos/long-wheelbase.mp4" type="video/mp4" />
               </video>
+              <span class="video-loading-overlay" aria-hidden="true"><span class="video-loading-spinner"></span></span>
               <span class="absolute left-4 top-4 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.12em] text-ink shadow-sm">Regional pallet moves</span>
             </div>
 
@@ -804,6 +813,7 @@
                      muted playsinline loop preload="none" aria-hidden="true" tabindex="-1">
                 <source data-src="images/trucks/videos/xl-long-wheelbase.mp4" type="video/mp4" />
               </video>
+              <span class="video-loading-overlay" aria-hidden="true"><span class="video-loading-spinner"></span></span>
               <span class="absolute left-4 top-4 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.12em] text-ink shadow-sm">High-volume, light loads</span>
             </div>
 
@@ -858,6 +868,7 @@
                      muted playsinline loop preload="none" aria-hidden="true" tabindex="-1">
                 <source data-src="images/trucks/videos/luton-van.mp4" type="video/mp4" />
               </video>
+              <span class="video-loading-overlay" aria-hidden="true"><span class="video-loading-spinner"></span></span>
               <span class="absolute left-4 top-4 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.12em] text-ink shadow-sm">Removals and bulky goods</span>
             </div>
 
@@ -914,6 +925,7 @@
                      muted playsinline loop preload="none" aria-hidden="true" tabindex="-1">
                 <source data-src="images/trucks/videos/curtain-side-van.mp4" type="video/mp4" />
               </video>
+              <span class="video-loading-overlay" aria-hidden="true"><span class="video-loading-spinner"></span></span>
               <span class="absolute left-4 top-4 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.12em] text-ink shadow-sm">Side-loading freight</span>
             </div>
 
@@ -970,6 +982,7 @@
                      muted playsinline loop preload="none" aria-hidden="true" tabindex="-1">
                 <source data-src="images/trucks/videos/7-5-tonne-truck.mp4" type="video/mp4" />
               </video>
+              <span class="video-loading-overlay" aria-hidden="true"><span class="video-loading-spinner"></span></span>
               <span class="absolute left-4 top-4 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.12em] text-ink shadow-sm">Palletised distribution</span>
             </div>
 
@@ -1026,6 +1039,7 @@
                      muted playsinline loop preload="none" aria-hidden="true" tabindex="-1">
                 <source data-src="images/trucks/videos/18-tonne-truck.mp4" type="video/mp4" />
               </video>
+              <span class="video-loading-overlay" aria-hidden="true"><span class="video-loading-spinner"></span></span>
               <span class="absolute left-4 top-4 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.12em] text-ink shadow-sm">Full-load haulage</span>
             </div>
 
@@ -1082,6 +1096,7 @@
                      muted playsinline loop preload="none" aria-hidden="true" tabindex="-1">
                 <source data-src="images/trucks/videos/articulated-lorry.mp4" type="video/mp4" />
               </video>
+              <span class="video-loading-overlay" aria-hidden="true"><span class="video-loading-spinner"></span></span>
               <span class="absolute left-4 top-4 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.12em] text-ink shadow-sm">Trunk runs</span>
             </div>
 
@@ -1750,12 +1765,24 @@
         <ul class="flex flex-wrap gap-x-7 gap-y-2 text-[13px]">
           <li><a href="#" class="text-white/50 transition hover:text-lime">Privacy Policy</a></li>
           <li><a href="#" class="text-white/50 transition hover:text-lime">Terms &amp; Conditions</a></li>
-          <li><a href="#" class="text-white/50 transition hover:text-lime">Cookie Policy</a></li>
+          <li><a href="#cookie-notice" data-cookie-settings class="text-white/50 transition hover:text-lime">Cookie settings</a></li>
           <li><a href="#" class="text-white/50 transition hover:text-lime">Modern Slavery Statement</a></li>
         </ul>
       </div>
     </div>
   </footer>
+
+  <aside id="cookie-notice" class="cookie-notice" role="region" aria-labelledby="cookie-title" aria-describedby="cookie-description" hidden>
+    <div class="cookie-notice-copy">
+      <p class="cookie-notice-kicker">YOUR PRIVACY</p>
+      <h2 id="cookie-title">Cookie preferences</h2>
+      <p id="cookie-description">This website uses essential storage for core features. Analytics and advertising cookies are not currently active. You can change your choice later from Cookie settings in the footer.</p>
+    </div>
+    <div class="cookie-notice-actions">
+      <button type="button" data-cookie-choice="all">Accept</button>
+      <button type="button" data-cookie-choice="essential">Reject</button>
+    </div>
+  </aside>
 
   <!-- ══ SIDE TAB ══════════════════════════════════════════════════════ -->
   <a href="contact.html"

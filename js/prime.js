@@ -12,6 +12,36 @@
   function clamp(v) { return Math.max(0, Math.min(1, v)); }
   function ease(v) { return v * v * (3 - 2 * v); }
   var fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  var cookieNotice = document.getElementById('cookie-notice');
+  if (cookieNotice) {
+    var cookieKey = 'jk_cookie_consent';
+    var savedChoice = document.cookie.split(';').some(function (cookie) {
+      var value = cookie.trim();
+      return value === cookieKey + '=all' || value === cookieKey + '=essential';
+    });
+    if (!savedChoice) cookieNotice.hidden = false;
+
+    $$('[data-cookie-choice]', cookieNotice).forEach(function (button) {
+      button.addEventListener('click', function () {
+        var choice = button.getAttribute('data-cookie-choice');
+        if (choice !== 'all' && choice !== 'essential') return;
+        var cookie = cookieKey + '=' + choice + '; Max-Age=15552000; Path=/; SameSite=Lax';
+        if (location.protocol === 'https:') cookie += '; Secure';
+        document.cookie = cookie;
+        cookieNotice.hidden = true;
+      });
+    });
+
+    var cookieSettings = document.querySelector('[data-cookie-settings]');
+    if (cookieSettings) {
+      cookieSettings.addEventListener('click', function (event) {
+        event.preventDefault();
+        cookieNotice.hidden = false;
+        var firstChoice = cookieNotice.querySelector('[data-cookie-choice]');
+        if (firstChoice) firstChoice.focus();
+      });
+    }
+  }
   var menuButton = document.getElementById('menu-btn'), mobileMenu = document.getElementById('mobile-menu');
   if (menuButton && mobileMenu) {
     var menuOpenIcon = document.getElementById('icon-open'), menuCloseIcon = document.getElementById('icon-close');
@@ -213,12 +243,17 @@
   function film(host, o) {
     if (still || lite) return null;
     var v = document.createElement('video'), ready = false, jumping = false;
+    var loader = o.loader ? (host.querySelector('.video-loading-overlay') || makeVideoLoader()) : null;
     v.className = 'fx-film ' + (o.cls || ''); v.muted = true; v.defaultMuted = true; v.playsInline = true; v.preload = 'metadata';
     v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1; v.src = FILM;
+    if (loader) {
+      loader.hidden = false;
+      if (loader.parentElement !== host) host.appendChild(loader);
+    }
     if (o.op) v.style.setProperty('--fo', o.op);
     v.addEventListener('loadedmetadata', function () { try { v.currentTime = o.start; } catch (e) {} });
-    v.addEventListener('canplay', function () { if (ready) return; ready = true; if (Math.abs(v.currentTime - o.start) > 0.6) { try { v.currentTime = o.start; } catch (e) {} } v.classList.add('on'); if (o.ready) o.ready(); });
-    v.addEventListener('error', function () { v.remove(); });
+    v.addEventListener('canplay', function () { if (ready) return; ready = true; if (Math.abs(v.currentTime - o.start) > 0.6) { try { v.currentTime = o.start; } catch (e) {} } v.classList.add('on'); if (loader) loader.hidden = true; if (o.ready) o.ready(); });
+    v.addEventListener('error', function () { if (loader) loader.hidden = true; v.remove(); });
     v.addEventListener('ended', function () { v.currentTime = o.start; var p = v.play(); if (p && p.catch) p.catch(function () {}); });
     host.insertBefore(v, host.firstChild);
     new IntersectionObserver(function (en) { en.forEach(function (e) { if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); }); }, { threshold: 0.01 }).observe(host);
@@ -230,12 +265,28 @@
     return v;
   }
 
+  function makeVideoLoader() {
+    var loader = document.createElement('span');
+    loader.className = 'video-loading-overlay';
+    loader.setAttribute('aria-hidden', 'true');
+    var spinner = document.createElement('span');
+    spinner.className = 'video-loading-spinner';
+    loader.appendChild(spinner);
+    return loader;
+  }
+
   /* ── hero film on the home page ── */
   var hero = sections[0], heroMedia = null;
   if (page === 'index' && hero) {
-    heroMedia = el('<div class="hero-media" aria-hidden="true"><div class="hero-shade"></div></div>');
-    hero.insertBefore(heroMedia, hero.firstChild);
-    film(heroMedia, { start: 15.5, end: 19.0, cls: 'hero-film' });
+    heroMedia = hero.querySelector('.hero-media');
+    if (!heroMedia) {
+      heroMedia = el('<div class="hero-media" aria-hidden="true"><div class="hero-shade"></div></div>');
+      hero.insertBefore(heroMedia, hero.firstChild);
+    }
+    if (!film(heroMedia, { start: 15.5, end: 19.0, cls: 'hero-film', loader: true })) {
+      var heroLoader = heroMedia.querySelector('.video-loading-overlay');
+      if (heroLoader) heroLoader.hidden = true;
+    }
     hero.appendChild(el('<span class="hero-scroll" aria-hidden="true"></span>'));
   }
   /* other pages: the film replaces the photo header, the photo stays as the fallback */
@@ -379,6 +430,8 @@
 
     var fleetVideos = $$('#fleet-track video.fleet-video');
     function activateFleetVideo(video) {
+      var loader = video.parentElement.querySelector('.video-loading-overlay');
+      if (loader && video.readyState < 2) loader.hidden = false;
       var source = video.querySelector('source[data-src]');
       if (source) {
         source.src = source.dataset.src;
@@ -388,6 +441,7 @@
       var playback = video.play();
       if (playback && playback.catch) {
         playback.catch(function (error) {
+          if (loader) loader.hidden = true;
           if (error.name !== 'NotAllowedError' && error.name !== 'AbortError') {
             console.error('Could not play vehicle footage.', error);
           }
@@ -398,6 +452,12 @@
       video.muted = true;
       video.defaultMuted = true;
       video.playsInline = true;
+      var loader = video.parentElement.querySelector('.video-loading-overlay') || makeVideoLoader();
+      loader.hidden = still || lite;
+      if (loader.parentElement !== video.parentElement) video.parentElement.appendChild(loader);
+      video.addEventListener('loadeddata', function () { loader.hidden = true; });
+      video.addEventListener('playing', function () { loader.hidden = true; });
+      video.addEventListener('error', function () { loader.hidden = true; });
       var credit = video.parentElement.querySelector('.truck-photo-credit');
       if (credit) {
         video.addEventListener('playing', function () { credit.hidden = true; });
@@ -408,7 +468,11 @@
       var fleetVideoObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting) activateFleetVideo(entry.target);
-          else entry.target.pause();
+          else {
+            entry.target.pause();
+            var loader = entry.target.parentElement.querySelector('.video-loading-overlay');
+            if (loader) loader.hidden = true;
+          }
         });
       }, { rootMargin: '120px', threshold: 0.2 });
       fleetVideos.forEach(function (video) { fleetVideoObserver.observe(video); });
@@ -418,6 +482,7 @@
     var fleetCloneFirst = fleetTrack.querySelector('.fleet-card-clone');
     var fleetLoopWidth = fleetFirst && fleetCloneFirst
       ? fleetCloneFirst.offsetLeft - fleetFirst.offsetLeft : 0;
+    var fleetTouchFirst = matchMedia('(hover: none), (pointer: coarse)').matches;
     var fleetDragging = false, fleetDragged = false;
     var fleetLastFrame = 0, fleetPointerX = 0, fleetStartScroll = 0;
 
@@ -429,7 +494,7 @@
     }
 
     fleetTrack.addEventListener('pointerdown', function (event) {
-      if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+      if (event.pointerType !== 'mouse' || !event.isPrimary || event.button !== 0) return;
       fleetDragging = true;
       fleetDragged = false;
       fleetPointerX = event.clientX;
@@ -465,7 +530,7 @@
       var bounds = fleetTrack.getBoundingClientRect();
       var inView = bounds.bottom > 0 && bounds.top < innerHeight;
       var interacting = fleetTrack.matches(':hover') || fleetTrack.matches(':focus-within');
-      if (fleetLastFrame && !still && !lite && document.visibilityState === 'visible' &&
+      if (fleetLastFrame && !still && !lite && !fleetTouchFirst && document.visibilityState === 'visible' &&
           inView && !interacting && !fleetDragging && fleetLoopWidth > 0) {
         fleetTrack.scrollLeft += Math.min(timestamp - fleetLastFrame, 48) * 0.024;
         if (fleetTrack.scrollLeft >= fleetLoopWidth) fleetTrack.scrollLeft %= fleetLoopWidth;
