@@ -478,7 +478,7 @@
     }
 
     fleetTrack.addEventListener('pointerdown', function (event) {
-      if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+      if (event.pointerType !== 'mouse' || !event.isPrimary || event.button !== 0) return;
       fleetDragging = true;
       fleetDragged = false;
       fleetPointerX = event.clientX;
@@ -514,8 +514,9 @@
       var bounds = fleetTrack.getBoundingClientRect();
       var inView = bounds.bottom > 0 && bounds.top < innerHeight;
       var interacting = fleetTrack.matches(':hover') || fleetTrack.matches(':focus-within');
-      if (fleetLastFrame && !still && !lite && document.visibilityState === 'visible' &&
-          inView && !interacting && !fleetDragging && fleetLoopWidth > 0) {
+      var touchFirst = matchMedia('(hover: none), (pointer: coarse)').matches;
+if (fleetLastFrame && !still && !lite && !touchFirst && document.visibilityState === 'visible' &&
+    inView && !interacting && !fleetDragging && fleetLoopWidth > 0) {{
         fleetTrack.scrollLeft += Math.min(timestamp - fleetLastFrame, 48) * 0.024;
         if (fleetTrack.scrollLeft >= fleetLoopWidth) fleetTrack.scrollLeft %= fleetLoopWidth;
       }
