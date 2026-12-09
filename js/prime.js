@@ -421,7 +421,7 @@
       var fleetVideoObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting) activateFleetVideo(entry.target, !still && !lite);
-          else entry.target.pause();
+          else if (!entry.target.paused) entry.target.pause();
         });
       }, { threshold: 0.35 });
       fleetVideos.forEach(function (video) {
