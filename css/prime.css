@@ -548,7 +548,7 @@ body.pg-index>section:first-of-type h1 .w>i{animation:headlineGlow 3.8s ease-in-
   display:flex!important;grid-template-columns:none!important;gap:22px!important;
   overflow-x:auto!important;overflow-y:hidden!important;padding:26px 2px 34px!important;
   scroll-snap-type:none;scrollbar-width:thin;scrollbar-color:rgba(255,200,61,.65) rgba(255,255,255,.07);
-  cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none
+  cursor:grab;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none
 }
 #fleet-track::-webkit-scrollbar{display:block;height:6px}
 #fleet-track::-webkit-scrollbar-track{border-radius:8px;background:rgba(255,255,255,.07)}
