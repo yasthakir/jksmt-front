@@ -455,7 +455,6 @@
       var loader = video.parentElement.querySelector('.video-loading-overlay') || makeVideoLoader();
       loader.hidden = still || lite;
       if (loader.parentElement !== video.parentElement) video.parentElement.appendChild(loader);
-      video.addEventListener('loadeddata', function () { loader.hidden = true; });
       video.addEventListener('playing', function () { loader.hidden = true; });
       video.addEventListener('error', function () { loader.hidden = true; });
       var credit = video.parentElement.querySelector('.truck-photo-credit');
@@ -468,11 +467,7 @@
       var fleetVideoObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting) activateFleetVideo(entry.target);
-          else {
-            entry.target.pause();
-            var loader = entry.target.parentElement.querySelector('.video-loading-overlay');
-            if (loader) loader.hidden = true;
-          }
+          else entry.target.pause();
         });
       }, { rootMargin: '120px', threshold: 0.2 });
       fleetVideos.forEach(function (video) { fleetVideoObserver.observe(video); });
