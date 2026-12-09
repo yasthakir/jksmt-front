@@ -379,12 +379,15 @@
   var fleetTrack = document.getElementById('fleet-track');
   if (fleetTrack) {
     var fleetVideos = $$('#fleet-track video.fleet-video');
+    var fleetColumns = matchMedia('(max-width: 600px)').matches ? 1
+      : matchMedia('(max-width: 980px)').matches ? 2 : 3;
     function prepareFleetVideo(video) {
       var source = video.querySelector('source[data-src]');
       if (source) {
         source.src = source.dataset.src;
         source.removeAttribute('data-src');
-        video.preload = 'metadata';
+        var index = fleetVideos.indexOf(video);
+        video.preload = !still && !lite && index < fleetColumns ? 'auto' : 'metadata';
         video.load();
       }
     }
@@ -414,7 +417,7 @@
             fleetPreloadObserver.unobserve(entry.target);
           }
         });
-      }, { rootMargin: '600px 0px', threshold: 0 });
+      }, { rootMargin: '1000px 0px', threshold: 0 });
       var fleetVideoObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting) activateFleetVideo(entry.target, !still && !lite);
