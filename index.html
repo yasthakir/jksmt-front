@@ -376,8 +376,8 @@
       .parallax-orb { transition: none; }
     }
   </style>
-  <link rel="stylesheet" href="css/prime.css?v=20261209-hero-quote" />
-  <script src="js/prime.js?v=20261209-fleet-video" defer></script>
+  <link rel="stylesheet" href="css/prime.css?v=20261209-cookie-popup" />
+  <script src="js/prime.js?v=20261209-cookie-popup" defer></script>
 </head>
 
 <body class="bg-white font-sans text-ink antialiased">
@@ -1750,12 +1750,24 @@
         <ul class="flex flex-wrap gap-x-7 gap-y-2 text-[13px]">
           <li><a href="#" class="text-white/50 transition hover:text-lime">Privacy Policy</a></li>
           <li><a href="#" class="text-white/50 transition hover:text-lime">Terms &amp; Conditions</a></li>
-          <li><a href="#" class="text-white/50 transition hover:text-lime">Cookie Policy</a></li>
+          <li><a href="#cookie-notice" data-cookie-settings class="text-white/50 transition hover:text-lime">Cookie settings</a></li>
           <li><a href="#" class="text-white/50 transition hover:text-lime">Modern Slavery Statement</a></li>
         </ul>
       </div>
     </div>
   </footer>
+
+  <aside id="cookie-notice" class="cookie-notice" role="region" aria-labelledby="cookie-title" aria-describedby="cookie-description" hidden>
+    <div class="cookie-notice-copy">
+      <p class="cookie-notice-kicker">YOUR PRIVACY</p>
+      <h2 id="cookie-title">Cookie preferences</h2>
+      <p id="cookie-description">This website uses essential storage for core features. Analytics and advertising cookies are not currently active. You can change your choice later from Cookie settings in the footer.</p>
+    </div>
+    <div class="cookie-notice-actions">
+      <button type="button" data-cookie-choice="all">Allow optional cookies</button>
+      <button type="button" data-cookie-choice="essential">Essential only</button>
+    </div>
+  </aside>
 
   <!-- ══ SIDE TAB ══════════════════════════════════════════════════════ -->
   <a href="contact.html"
