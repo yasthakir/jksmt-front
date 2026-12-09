@@ -148,27 +148,11 @@
       licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0/'
     }
   };
-  var vehiclePhotos = {
-    'small-van': 'tge-van',
-    'short-wheelbase': 'tge-van',
-    'long-wheelbase': 'tge-van',
-    'xl-wheelbase': 'tge-van',
-    'luton-van': 'tge-box',
-    'curtain-side': 'curtainside',
-    'truck-7-5': 'tge-box',
-    'truck-18': 'tipper',
-    'articulated-lorry': 'artic'
-  };
   function registerTruckPhoto(media, key) {
     var photo = truckPhotos[key];
     if (!photo) return;
-    if (media.tagName === 'VIDEO') {
-      media.poster = photo.src;
-      media.setAttribute('aria-label', photo.alt);
-    } else {
-      media.src = photo.src;
-      media.alt = photo.alt;
-    }
+    media.src = photo.src;
+    media.alt = photo.alt;
     var host = media.parentElement;
     if (!host) return;
     host.classList.add('truck-photo-host');
@@ -188,9 +172,6 @@
     credit.appendChild(license);
     host.appendChild(credit);
   }
-  $$('#fleet .fleet-card [data-vehicle]').forEach(function (media) {
-    registerTruckPhoto(media, vehiclePhotos[media.dataset.vehicle]);
-  });
   $$('[data-truck-photo]').forEach(function (img) {
     registerTruckPhoto(img, img.dataset.truckPhoto);
   });
@@ -378,13 +359,15 @@
     fleetTrack.appendChild(fleetCopies);
 
     var fleetVideos = $$('#fleet-track video.fleet-video');
-    function activateFleetVideo(video) {
+    function activateFleetVideo(video, shouldPlay) {
       var source = video.querySelector('source[data-src]');
       if (source) {
         source.src = source.dataset.src;
         source.removeAttribute('data-src');
+        video.preload = shouldPlay ? 'auto' : 'metadata';
         video.load();
       }
+      if (!shouldPlay) return;
       var playback = video.play();
       if (playback && playback.catch) {
         playback.catch(function (error) {
@@ -398,16 +381,11 @@
       video.muted = true;
       video.defaultMuted = true;
       video.playsInline = true;
-      var credit = video.parentElement.querySelector('.truck-photo-credit');
-      if (credit) {
-        video.addEventListener('playing', function () { credit.hidden = true; });
-        video.addEventListener('error', function () { credit.hidden = false; });
-      }
     });
-    if (!still && !lite && 'IntersectionObserver' in window) {
+    if ('IntersectionObserver' in window) {
       var fleetVideoObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
-          if (entry.isIntersecting) activateFleetVideo(entry.target);
+          if (entry.isIntersecting) activateFleetVideo(entry.target, !still && !lite);
           else entry.target.pause();
         });
       }, { rootMargin: '120px', threshold: 0.2 });
