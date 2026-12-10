@@ -563,12 +563,12 @@ body.pg-index>section:first-of-type h1 .w>i{animation:headlineGlow 3.8s ease-in-
 @media(min-width:981px){
   .fleet-carousel-toolbar{justify-content:space-between}
   .fleet-scroll-hint{justify-content:flex-start}
-  .fleet-carousel-controls{display:flex;gap:10px}
-  .fleet-carousel-control{display:grid;width:44px;height:44px;place-items:center;border:1px solid rgba(255,200,61,.38);border-radius:50%;background:rgba(255,200,61,.08);color:var(--amber);transition:background .2s,color .2s,transform .2s,opacity .2s}
+  .fleet-carousel-controls{position:absolute;top:155px;right:0;left:0;z-index:20;display:flex;justify-content:space-between;pointer-events:none}
+  .fleet-carousel-control{display:grid;width:48px;height:48px;place-items:center;border:1px solid rgba(255,200,61,.65);border-radius:50%;background:rgba(7,13,27,.88);color:var(--amber);box-shadow:0 8px 24px rgba(0,0,0,.4);backdrop-filter:blur(8px);pointer-events:auto;transition:background .2s,color .2s,transform .2s,opacity .2s}
   .fleet-carousel-control svg{width:20px;height:20px}
   .fleet-carousel-control:hover:not(:disabled){transform:translateY(-1px);background:var(--amber);color:#070a10}
   .fleet-carousel-control:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
-  .fleet-carousel-control:disabled{opacity:.35;cursor:not-allowed}
+  .fleet-carousel-control:disabled{opacity:.65;cursor:not-allowed}
 }
 #fleet .fleet-card>div>div:first-child>.video-loading-overlay{bottom:0!important;height:auto!important;filter:none!important;opacity:1!important;background:linear-gradient(145deg,#111b2c,#070a10)!important}
 #fleet-track{
