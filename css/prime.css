@@ -549,10 +549,11 @@ body.pg-index>section:first-of-type h1 .w>i{animation:headlineGlow 3.8s ease-in-
 .fleet-carousel-wrap{position:relative}
 .fleet-scroll-hint{display:flex;align-items:center;justify-content:center;gap:8px;color:rgba(238,243,250,.58)!important;font-size:10px;font-weight:700;letter-spacing:.16em;text-align:center;text-transform:uppercase}
 .fleet-scroll-hint span{color:var(--amber);font-size:16px}
+#fleet .fleet-card>div>div:first-child>.video-loading-overlay{bottom:0!important;height:auto!important;filter:none!important;opacity:1!important;background:linear-gradient(145deg,#111b2c,#070a10)!important}
 #fleet-track{
   display:flex!important;grid-template-columns:none!important;gap:22px!important;
   overflow-x:auto!important;overflow-y:hidden!important;padding:26px 2px 34px!important;
-  scroll-snap-type:none;scrollbar-width:thin;scrollbar-color:rgba(255,200,61,.65) rgba(255,255,255,.07);
+  scroll-snap-type:x mandatory;scroll-padding-inline:2px;scrollbar-width:thin;scrollbar-color:rgba(255,200,61,.65) rgba(255,255,255,.07);
   cursor:grab;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none;
   -webkit-overflow-scrolling:touch;
 }

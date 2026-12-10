@@ -414,20 +414,9 @@
     cards.forEach(function (c) { cio.observe(c); });
   } else cards.forEach(function (c) { c.classList.add('in'); });
 
-  /* ───────── fleet: auto-scrolling, draggable carousel ───────── */
+  /* ───────── fleet: draggable, finite carousel ───────── */
   var fleetTrack = document.getElementById('fleet-track');
   if (fleetTrack && cards.length > 1) {
-    var fleetCopies = document.createDocumentFragment();
-    cards.forEach(function (card) {
-      var copy = card.cloneNode(true);
-      copy.classList.add('fleet-card-clone');
-      copy.setAttribute('aria-hidden', 'true');
-      copy.setAttribute('inert', '');
-      copy.firstElementChild.setAttribute('data-position', String(Number(card.dataset.index) + 1));
-      fleetCopies.appendChild(copy);
-    });
-    fleetTrack.appendChild(fleetCopies);
-
     var fleetVideos = $$('#fleet-track video.fleet-video');
     function activateFleetVideo(video) {
       var loader = video.parentElement.querySelector('.video-loading-overlay');
@@ -473,13 +462,8 @@
       fleetVideos.forEach(function (video) { fleetVideoObserver.observe(video); });
     }
 
-    var fleetFirst = fleetTrack.querySelector('.fleet-card');
-    var fleetCloneFirst = fleetTrack.querySelector('.fleet-card-clone');
-    var fleetLoopWidth = fleetFirst && fleetCloneFirst
-      ? fleetCloneFirst.offsetLeft - fleetFirst.offsetLeft : 0;
-    var fleetTouchFirst = matchMedia('(hover: none), (pointer: coarse)').matches;
     var fleetDragging = false, fleetDragged = false;
-    var fleetLastFrame = 0, fleetPointerX = 0, fleetStartScroll = 0;
+    var fleetPointerX = 0, fleetStartScroll = 0;
 
     function finishFleetDrag(event) {
       if (!fleetDragging) return;
@@ -517,23 +501,12 @@
     });
     fleetTrack.addEventListener('wheel', function (event) {
       if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      var maxScroll = fleetTrack.scrollWidth - fleetTrack.clientWidth;
+      var nextScroll = Math.max(0, Math.min(maxScroll, fleetTrack.scrollLeft + event.deltaY));
+      if (nextScroll === fleetTrack.scrollLeft) return;
       event.preventDefault();
-      fleetTrack.scrollLeft += event.deltaY;
+      fleetTrack.scrollLeft = nextScroll;
     }, { passive: false });
-
-    function scrollFleet(timestamp) {
-      var bounds = fleetTrack.getBoundingClientRect();
-      var inView = bounds.bottom > 0 && bounds.top < innerHeight;
-      var interacting = fleetTrack.matches(':hover') || fleetTrack.matches(':focus-within');
-      if (fleetLastFrame && !still && !lite && !fleetTouchFirst && document.visibilityState === 'visible' &&
-          inView && !interacting && !fleetDragging && fleetLoopWidth > 0) {
-        fleetTrack.scrollLeft += Math.min(timestamp - fleetLastFrame, 48) * 0.024;
-        if (fleetTrack.scrollLeft >= fleetLoopWidth) fleetTrack.scrollLeft %= fleetLoopWidth;
-      }
-      fleetLastFrame = timestamp;
-      requestAnimationFrame(scrollFleet);
-    }
-    requestAnimationFrame(scrollFleet);
   }
 
   /* ───────── services: stagger card entrance animation ───────── */
