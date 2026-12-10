@@ -227,10 +227,10 @@
 
   /* ── looping video segment that only plays while on screen ── */
   function film(host, o) {
-    if (still || lite) return null;
     var v = document.createElement('video'), ready = false, jumping = false;
     var loader = o.loader ? (host.querySelector('.video-loading-overlay') || makeVideoLoader()) : null;
     v.className = 'fx-film ' + (o.cls || ''); v.muted = true; v.defaultMuted = true; v.playsInline = true; v.preload = 'metadata';
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
     v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1; v.src = FILM;
     if (loader) {
       loader.hidden = false;
@@ -242,7 +242,12 @@
     v.addEventListener('error', function () { if (loader) loader.hidden = true; v.remove(); });
     v.addEventListener('ended', function () { v.currentTime = o.start; var p = v.play(); if (p && p.catch) p.catch(function () {}); });
     host.insertBefore(v, host.firstChild);
-    new IntersectionObserver(function (en) { en.forEach(function (e) { if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); }); }, { threshold: 0.01 }).observe(host);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) { en.forEach(function (e) { if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); }); }, { threshold: 0.01 }).observe(host);
+    } else {
+      var initialPlayback = v.play();
+      if (initialPlayback && initialPlayback.catch) initialPlayback.catch(function () {});
+    }
     setInterval(function () {
       if (v.paused || !ready || jumping || v.currentTime < o.end - 0.12) return;
       jumping = true; v.classList.add('dip');
@@ -438,7 +443,7 @@
         video.addEventListener('error', function () { credit.hidden = false; });
       }
     });
-    if (!still && !lite && 'IntersectionObserver' in window) {
+    if ('IntersectionObserver' in window) {
       var fleetVideoObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting) activateFleetVideo(entry.target);

@@ -494,6 +494,13 @@ body.pg-index>section:first-of-type h1 .w>i{animation:headlineGlow 3.8s ease-in-
 @media(max-width:640px){#site-header>.mx-auto{padding:8px 12px!important}#site-header nav{min-height:62px;padding:8px 10px!important;border-radius:17px!important}#site-header a[aria-label$=home]::before{width:39px;height:39px}#site-header a[aria-label$=home]::after{font-size:9px}.hq{padding:20px;border-radius:20px}.hero-contact-grid{margin-top:24px;grid-template-columns:1fr;gap:9px}.hero-contact-item{min-height:58px;padding:10px 12px}.hero-contact-item strong{font-size:13px}}
 @media(prefers-reduced-motion:reduce){body.pg-index>section:first-of-type h1 .w>i{animation:none}.hq-ripples i{animation:none;opacity:.3;transform:scale(2)}}
 
+@media(min-width:1180px){
+  .hq-host{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,350px);align-items:center;column-gap:clamp(24px,4vw,48px)}
+  .hq-host>.animate-fadeUp{grid-column:1;grid-row:1;min-width:0}
+  .hq-host>.hq{position:relative;grid-column:2;grid-row:1;right:auto;bottom:auto;width:100%;max-width:350px;margin:0;padding:20px;gap:11px}
+  .hq-host>.hero-contact-grid{grid-column:1/-1}
+}
+
 /* Fleet showcase: all nine vehicles are visible and easy to compare. */
 #fleet{background:radial-gradient(65% 42% at 50% 0%,rgba(255,184,28,.15),transparent 74%),#070a10!important}
 #fleet::after{background:linear-gradient(180deg,rgba(7,10,16,.22),rgba(7,10,16,.88) 100%)}
@@ -584,6 +591,13 @@ body.cur-on #fleet-track.is-dragging,body.cur-on #fleet-track.is-dragging *{curs
 @media(max-width:600px){
   #fleet-track{gap:14px!important;padding-top:22px!important}
   #fleet-track .fleet-card{flex-basis:82vw;max-width:350px}
+}
+
+@media(min-width:981px){
+  #fleet-track .fleet-card{position:relative;z-index:1;margin-right:-50px}
+  #fleet-track .fleet-card:nth-child(even){z-index:2}
+  #fleet-track .fleet-card:hover,#fleet-track .fleet-card:focus-within{z-index:5}
+  #fleet-track .fleet-card:last-child{margin-right:0}
 }
 
 /* Services: photo-led hero and fully readable service cards. */
