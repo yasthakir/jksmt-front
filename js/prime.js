@@ -178,17 +178,6 @@
       licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0/'
     }
   };
-  var vehiclePhotos = {
-    'small-van': 'tge-van',
-    'short-wheelbase': 'tge-van',
-    'long-wheelbase': 'tge-van',
-    'xl-wheelbase': 'tge-van',
-    'luton-van': 'tge-box',
-    'curtain-side': 'curtainside',
-    'truck-7-5': 'tge-box',
-    'truck-18': 'tipper',
-    'articulated-lorry': 'artic'
-  };
   function registerTruckPhoto(media, key) {
     var photo = truckPhotos[key];
     if (!photo) return;
@@ -218,9 +207,6 @@
     credit.appendChild(license);
     host.appendChild(credit);
   }
-  $$('#fleet .fleet-card [data-vehicle]').forEach(function (media) {
-    registerTruckPhoto(media, vehiclePhotos[media.dataset.vehicle]);
-  });
   $$('[data-truck-photo]').forEach(function (img) {
     registerTruckPhoto(img, img.dataset.truckPhoto);
   });
@@ -442,7 +428,7 @@
       video.defaultMuted = true;
       video.playsInline = true;
       var loader = video.parentElement.querySelector('.video-loading-overlay') || makeVideoLoader();
-      loader.hidden = still || lite;
+      loader.hidden = false;
       if (loader.parentElement !== video.parentElement) video.parentElement.appendChild(loader);
       video.addEventListener('playing', function () { loader.hidden = true; });
       video.addEventListener('error', function () { loader.hidden = true; });
