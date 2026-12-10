@@ -593,13 +593,6 @@ body.cur-on #fleet-track.is-dragging,body.cur-on #fleet-track.is-dragging *{curs
   #fleet-track .fleet-card{flex-basis:82vw;max-width:350px}
 }
 
-@media(min-width:981px){
-  #fleet-track .fleet-card{position:relative;z-index:1;margin-right:-50px}
-  #fleet-track .fleet-card:nth-child(even){z-index:2}
-  #fleet-track .fleet-card:hover,#fleet-track .fleet-card:focus-within{z-index:5}
-  #fleet-track .fleet-card:last-child{margin-right:0}
-}
-
 /* Services: photo-led hero and fully readable service cards. */
 #services{
   overflow:hidden;
