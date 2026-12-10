@@ -522,6 +522,7 @@
       '<label class="half">Phone number<input name="phone" type="tel" autocomplete="tel" maxlength="40" required></label>' +
       '<label>What are we moving?<textarea name="message" rows="3" maxlength="3000" required placeholder="Tell us about the load and when it needs moving."></textarea></label>' +
       '<label class="hq-consent"><input name="consent" type="checkbox" required><span>I agree JK Logistics may contact me about this enquiry.</span></label>' +
+      '<p class="hq-consent-privacy"><a href="privacy.html">Read our Privacy Policy</a></p>' +
       '<p class="hq-feedback hq-error" role="alert" hidden></p><p class="hq-feedback hq-success" role="status" hidden></p>' +
       '<button type="submit">Send enquiry</button></form>');
     var contactGrid = host.querySelector('.hero-contact-grid');
