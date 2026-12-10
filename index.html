@@ -376,8 +376,8 @@
       .parallax-orb { transition: none; }
     }
   </style>
-  <link rel="stylesheet" href="css/prime.css?v=20261210-fleet-videos" />
-  <script src="js/prime.js?v=20261210-hero-video-fast" defer></script>
+  <link rel="stylesheet" href="css/prime.css?v=20261210-desktop-fleet-controls" />
+  <script src="js/prime.js?v=20261210-desktop-fleet-controls" defer></script>
 </head>
 
 <body class="pg-index bg-white font-sans text-ink antialiased">
@@ -635,7 +635,17 @@
       </div>
 
       <div class="fleet-carousel-wrap mt-12" role="region" aria-label="JK Smart Logistics vehicle fleet">
-        <p class="fleet-scroll-hint" aria-hidden="true">Drag to explore <span>←</span> Scroll to browse <span>→</span></p>
+        <div class="fleet-carousel-toolbar">
+          <p class="fleet-scroll-hint" aria-hidden="true">Drag to explore <span>←</span> Scroll to browse <span>→</span></p>
+          <div class="fleet-carousel-controls" role="group" aria-label="Vehicle carousel controls">
+            <button class="fleet-carousel-control" type="button" data-fleet-previous aria-label="Previous vehicle" aria-controls="fleet-track" disabled>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button class="fleet-carousel-control" type="button" data-fleet-next aria-label="Next vehicle" aria-controls="fleet-track" disabled>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
         <div id="fleet-track" class="flex items-stretch gap-5" role="group"
              aria-label="Vehicle options. Drag to scroll or use the arrow keys to browse." tabindex="0">
         <article class="fleet-card w-[86%] shrink-0 snap-start sm:w-[calc(50%-10px)]"

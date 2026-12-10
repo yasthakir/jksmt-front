@@ -493,6 +493,32 @@
       event.preventDefault();
       fleetTrack.scrollLeft = nextScroll;
     }, { passive: false });
+
+    var fleetPrevious = fleetTrack.parentElement.querySelector('[data-fleet-previous]');
+    var fleetNext = fleetTrack.parentElement.querySelector('[data-fleet-next]');
+    if (fleetPrevious && fleetNext) {
+      function updateFleetControls() {
+        var maxScroll = Math.max(0, fleetTrack.scrollWidth - fleetTrack.clientWidth);
+        fleetPrevious.disabled = fleetTrack.scrollLeft <= 1;
+        fleetNext.disabled = fleetTrack.scrollLeft >= maxScroll - 1;
+      }
+
+      function scrollFleet(direction) {
+        var firstCard = fleetTrack.querySelector('.fleet-card');
+        if (!firstCard) return;
+        var gap = parseFloat(window.getComputedStyle(fleetTrack).columnGap) || 0;
+        fleetTrack.scrollBy({
+          left: direction * (firstCard.getBoundingClientRect().width + gap),
+          behavior: still ? 'auto' : 'smooth'
+        });
+      }
+
+      fleetPrevious.addEventListener('click', function () { scrollFleet(-1); });
+      fleetNext.addEventListener('click', function () { scrollFleet(1); });
+      fleetTrack.addEventListener('scroll', updateFleetControls, { passive: true });
+      window.addEventListener('resize', updateFleetControls);
+      updateFleetControls();
+    }
   }
 
   /* ───────── services: stagger card entrance animation ───────── */

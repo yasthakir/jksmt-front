@@ -551,6 +551,18 @@ body.pg-index>section:first-of-type h1 .w>i{animation:headlineGlow 3.8s ease-in-
 .fleet-carousel-wrap{position:relative}
 .fleet-scroll-hint{display:flex;align-items:center;justify-content:center;gap:8px;color:rgba(238,243,250,.58)!important;font-size:10px;font-weight:700;letter-spacing:.16em;text-align:center;text-transform:uppercase}
 .fleet-scroll-hint span{color:var(--amber);font-size:16px}
+.fleet-carousel-toolbar{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:4px}
+.fleet-carousel-controls{display:none}
+@media(min-width:981px){
+  .fleet-carousel-toolbar{justify-content:space-between}
+  .fleet-scroll-hint{justify-content:flex-start}
+  .fleet-carousel-controls{display:flex;gap:10px}
+  .fleet-carousel-control{display:grid;width:44px;height:44px;place-items:center;border:1px solid rgba(255,200,61,.38);border-radius:50%;background:rgba(255,200,61,.08);color:var(--amber);transition:background .2s,color .2s,transform .2s,opacity .2s}
+  .fleet-carousel-control svg{width:20px;height:20px}
+  .fleet-carousel-control:hover:not(:disabled){transform:translateY(-1px);background:var(--amber);color:#070a10}
+  .fleet-carousel-control:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+  .fleet-carousel-control:disabled{opacity:.35;cursor:not-allowed}
+}
 #fleet .fleet-card>div>div:first-child>.video-loading-overlay{bottom:0!important;height:auto!important;filter:none!important;opacity:1!important;background:linear-gradient(145deg,#111b2c,#070a10)!important}
 #fleet-track{
   display:flex!important;grid-template-columns:none!important;gap:22px!important;
