@@ -582,20 +582,33 @@
     if (grid && grid.children.length >= 2) {
       sec.classList.add('cine'); stage.classList.add('cine-stage'); grid.classList.add('cine-copy');
       var v = document.createElement('video');
-      v.className = 'cine-video'; v.muted = true; v.defaultMuted = true; v.playsInline = true; v.preload = 'auto';
+      v.className = 'cine-video'; v.muted = true; v.defaultMuted = true; v.playsInline = true; v.preload = 'none';
       v.poster = 'images/web/jk-poster.jpg'; v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
       stage.insertBefore(v, stage.firstChild);
-      fetch(SCRUB).then(function (response) {
-        if (!response.ok) throw new Error('Scroll video request failed with HTTP ' + response.status);
-        return response.blob();
-      }).then(function (blob) {
-        var source = URL.createObjectURL(blob);
-        v.src = source;
-        addEventListener('pagehide', function () { URL.revokeObjectURL(source); }, { once: true });
-      }).catch(function (error) {
-        console.error('Could not prepare the scroll video for smooth seeking.', error);
-        v.src = SCRUB;
-      });
+      function loadCinematicVideo() {
+        v.preload = 'auto';
+        fetch(SCRUB).then(function (response) {
+          if (!response.ok) throw new Error('Scroll video request failed with HTTP ' + response.status);
+          return response.blob();
+        }).then(function (blob) {
+          var source = URL.createObjectURL(blob);
+          v.src = source;
+          addEventListener('pagehide', function () { URL.revokeObjectURL(source); }, { once: true });
+        }).catch(function (error) {
+          console.error('Could not prepare the scroll video for smooth seeking.', error);
+          v.src = SCRUB;
+        });
+      }
+      if ('IntersectionObserver' in window) {
+        var cineLoader = new IntersectionObserver(function (entries) {
+          if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+          cineLoader.disconnect();
+          loadCinematicVideo();
+        }, { rootMargin: '700px 0px' });
+        cineLoader.observe(sec);
+      } else {
+        loadCinematicVideo();
+      }
       var shade = mk('cine-shade'); stage.insertBefore(shade, grid);
       mk('cine-bar top', stage); mk('cine-bar bottom', stage);
       var rail = mk('cine-rail', stage); rail.setAttribute('aria-hidden', 'true'); rail.innerHTML = '<i></i><b></b><b></b><b></b>';
