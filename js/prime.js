@@ -619,18 +619,11 @@
       stage.insertBefore(v, stage.firstChild);
       function loadCinematicVideo() {
         v.preload = 'auto';
-        fetch(SCRUB).then(function (response) {
-          if (!response.ok) throw new Error('Scroll video request failed with HTTP ' + response.status);
-          return response.blob();
-        }).then(function (blob) {
-          var source = URL.createObjectURL(blob);
-          v.src = source;
-          addEventListener('pagehide', function () { URL.revokeObjectURL(source); }, { once: true });
-        }).catch(function (error) {
-          console.error('Could not prepare the scroll video for smooth seeking.', error);
-          v.src = SCRUB;
-        });
+        v.src = SCRUB;
       }
+      v.addEventListener('error', function () {
+        console.error('Could not load the scroll-driven video.', v.error);
+      });
       if ('IntersectionObserver' in window) {
         var cineLoader = new IntersectionObserver(function (entries) {
           if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
@@ -645,7 +638,11 @@
       mk('cine-bar top', stage); mk('cine-bar bottom', stage);
       var rail = mk('cine-rail', stage); rail.setAttribute('aria-hidden', 'true'); rail.innerHTML = '<i></i><b></b><b></b><b></b>';
       stage.setAttribute('data-chapter', '01 / 03');
-      cine = { sec: sec, stage: stage, v: v, items: Array.prototype.slice.call(grid.children), last: -1, sm: null, frameTime: null };
+      cine = { sec: sec, stage: stage, v: v, items: Array.prototype.slice.call(grid.children), last: -1, sm: null, frameTime: null, targetTime: null };
+      v.addEventListener('seeked', function () {
+        if (!cine || cine.v !== v || cine.targetTime === null) return;
+        if (Math.abs(v.currentTime - cine.targetTime) > 0.05) v.currentTime = cine.targetTime;
+      });
     }
   }
 
@@ -701,12 +698,15 @@
       var r0 = cine.sec.getBoundingClientRect(), goal = clamp(-r0.top / Math.max(1, r0.height - innerHeight));
       var now = performance.now(), dt = cine.frameTime === null ? 16.7 : Math.min(64, now - cine.frameTime);
       cine.frameTime = now;
-      cine.sm = cine.sm === null ? goal : cine.sm + (goal - cine.sm) * (1 - Math.exp(-dt / 85));
+      cine.sm = cine.sm === null ? goal : cine.sm + (goal - cine.sm) * (1 - Math.exp(-dt / 55));
       var p = cine.sm;
       var d = cine.v.duration;
-      if (d && cine.v.readyState >= 2 && !cine.v.seeking) {
+      if (d && cine.v.readyState >= 1) {
         var target = p * (d - 0.06);
-        if (Math.abs(cine.v.currentTime - target) > 0.05) cine.v.currentTime = target;
+        cine.targetTime = target;
+        if (!cine.v.seeking && (cine.v.readyState < 2 || Math.abs(cine.v.currentTime - target) > 0.05)) {
+          cine.v.currentTime = Math.max(0.01, target);
+        }
       }
       if (Math.abs(p - cine.last) > 0.0002) {
         cine.last = p;
